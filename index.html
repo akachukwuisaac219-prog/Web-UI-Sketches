@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web UI Showcase | Project Gallery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            background-color: #0a0a0b;
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: #6366f1;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .orbit {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="p-8 md:p-24 min-h-screen relative">
+    <!-- Ambient Orbits -->
+    <div class="orbit w-[600px] h-[600px] -top-48 -left-48"></div>
+    <div class="orbit w-[800px] h-[800px] -bottom-96 -right-48"></div>
+
+    <header class="max-w-6xl mx-auto mb-20 text-center relative z-10">
+        <h1 class="text-5xl md:text-7xl font-bold mb-6 tracking-tight">Web UI <span class="gradient-text">Showcase</span></h1>
+        <p class="text-neutral-400 text-xl max-w-2xl mx-auto">A curated gallery of experimental user interfaces, custom components, and visual sketches.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
+        <!-- Video Player -->
+        <a href="videoplayer.html" class="glass p-8 rounded-3xl group">
+            <div class="text-4xl mb-6 group-hover:scale-110 transition-transform">🎬</div>
+            <h3 class="text-2xl font-bold mb-3">FluxPlayer</h3>
+            <p class="text-neutral-500 text-sm mb-6">Premium HTML5 video player with custom controls, PiP, and keyboard shortcuts.</p>
+            <div class="flex items-center text-indigo-400 font-semibold text-sm">
+                View Project <span class="ml-2 group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+        </a>
+
+        <!-- Chat Interface -->
+        <a href="chat.html" class="glass p-8 rounded-3xl group">
+            <div class="text-4xl mb-6 group-hover:scale-110 transition-transform">💬</div>
+            <h3 class="text-2xl font-bold mb-3">Modern Chat</h3>
+            <p class="text-neutral-500 text-sm mb-6">Minimalist real-time chat UI with focus on typography and smooth transitions.</p>
+            <div class="flex items-center text-indigo-400 font-semibold text-sm">
+                View Project <span class="ml-2 group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+        </a>
+
+        <!-- Compound Interest -->
+        <a href="compond_interest.html" class="glass p-8 rounded-3xl group">
+            <div class="text-4xl mb-6 group-hover:scale-110 transition-transform">📈</div>
+            <h3 class="text-2xl font-bold mb-3">Wealth Calc</h3>
+            <p class="text-neutral-500 text-sm mb-6">Interactive compound interest calculator with dynamic chart visualizations.</p>
+            <div class="flex items-center text-indigo-400 font-semibold text-sm">
+                View Project <span class="ml-2 group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+        </a>
+
+        <!-- Jamb Portal -->
+        <a href="jamb.html" class="glass p-8 rounded-3xl group">
+            <div class="text-4xl mb-6 group-hover:scale-110 transition-transform">🎓</div>
+            <h3 class="text-2xl font-bold mb-3">Jamb Portal</h3>
+            <p class="text-neutral-500 text-sm mb-6">Educational portal sketch featuring student management and registration flows.</p>
+            <div class="flex items-center text-indigo-400 font-semibold text-sm">
+                View Project <span class="ml-2 group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+        </a>
+
+        <!-- UI Test Lab -->
+        <a href="ui_test.html" class="glass p-8 rounded-3xl group">
+            <div class="text-4xl mb-6 group-hover:scale-110 transition-transform">🧪</div>
+            <h3 class="text-2xl font-bold mb-3">UI Test Lab</h3>
+            <p class="text-neutral-500 text-sm mb-6">Playground for testing custom buttons, inputs, and glassmorphism tokens.</p>
+            <div class="flex items-center text-indigo-400 font-semibold text-sm">
+                View Project <span class="ml-2 group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+        </a>
+
+        <!-- StreamTude -->
+        <a href="streamtude.html" class="glass p-8 rounded-3xl group">
+            <div class="text-4xl mb-6 group-hover:scale-110 transition-transform">📽️</div>
+            <h3 class="text-2xl font-bold mb-3">StreamTude</h3>
+            <p class="text-neutral-500 text-sm mb-6">A streaming platform concept featuring category grids and hero banners.</p>
+            <div class="flex items-center text-indigo-400 font-semibold text-sm">
+                View Project <span class="ml-2 group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+        </a>
+    </main>
+
+    <footer class="mt-32 text-center text-neutral-600 text-sm uppercase tracking-widest relative z-10">
+        &copy; 2026 UI Design Sketches | Handcrafted for Web
+    </footer>
+
+    <script>
+        gsap.from("header > *", { y: 30, opacity: 0, stagger: 0.2, duration: 1, ease: "power3.out" });
+        gsap.from(".glass", { 
+            scale: 0.9, 
+            opacity: 0, 
+            stagger: 0.1, 
+            duration: 0.8, 
+            ease: "back.out(1.7)",
+            delay: 0.4
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A sleek, custom HTML5 video player with modern controls and premium design." />
+  <title>FluxPlayer — Custom Video Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & GLOBALS ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0a0a0f;
+      color: #e4e4e7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* ===== AMBIENT BACKGROUND ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 40%, rgba(124,58,237,.15), transparent),
+        radial-gradient(ellipse 50% 60% at 80% 60%, rgba(6,182,212,.12), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin-bottom: 2rem;
+      animation: fadeSlideDown .6s ease-out;
+    }
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a78bfa, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -.02em;
+    }
+    .header p {
+      margin-top: .35rem;
+      font-size: .85rem;
+      color: #71717a;
+    }
+
+    /* ===== PLAYER WRAPPER ===== */
+    .player-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 92%;
+      max-width: 960px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.06),
+        0 20px 60px rgba(0,0,0,.55),
+        0 0 80px rgba(124,58,237,.08);
+      background: #111118;
+      animation: fadeScaleUp .5s ease-out;
+    }
+
+    /* ===== VIDEO ===== */
+    .player-wrapper video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      cursor: pointer;
+    }
+
+    /* ===== CONTROLS BAR ===== */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+      padding: .6rem .9rem;
+      background: rgba(17,17,24,.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255,255,255,.06);
+      transition: opacity .3s;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-group {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      order: -1;
+      padding-bottom: .25rem;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: height .15s;
+    }
+    .progress-bar:hover { height: 8px; }
+    .progress-bar .progress-filled {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a78bfa, #22d3ee);
+      pointer-events: none;
+      transition: width .05s linear;
+    }
+    .progress-bar .progress-buffered {
+      position: absolute;
+      top: 0; left: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      pointer-events: none;
+    }
+    .time-display {
+      font-size: .72rem;
+      color: #a1a1aa;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      min-width: 90px;
+      text-align: center;
+    }
+
+    /* ===== BUTTONS ===== */
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: #d4d4d8;
+      cursor: pointer;
+      padding: .35rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s, color .2s, transform .15s;
+    }
+    .ctrl-btn:hover {
+      background: rgba(255,255,255,.08);
+      color: #fff;
+    }
+    .ctrl-btn:active { transform: scale(.9); }
+    .ctrl-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+    /* ===== VOLUME GROUP ===== */
+    .volume-group {
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+    }
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 70px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      outline: none;
+      cursor: pointer;
+      transition: width .2s;
+    }
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #a78bfa;
+      box-shadow: 0 0 6px rgba(167,139,250,.5);
+      cursor: pointer;
+      transition: transform .15s;
+    }
+    .volume-slider::-webkit-slider-thumb:hover { transform: scale(1.3); }
+    .volume-slider::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #a78bfa;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ===== SPEED SELECTOR ===== */
+    .speed-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: .72rem;
+      font-weight: 600;
+      min-width: 38px;
+      padding: .3rem .45rem;
+      border-radius: 6px;
+      background: rgba(255,255,255,.07);
+      color: #a1a1aa;
+      border: 1px solid rgba(255,255,255,.06);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .speed-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+    /* ===== SPACER ===== */
+    .spacer { flex: 1; }
+
+    /* ===== BIG PLAY OVERLAY ===== */
+    .big-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      cursor: pointer;
+      background: rgba(0,0,0,.35);
+      opacity: 1;
+      transition: opacity .3s;
+    }
+    .big-play-overlay.hidden { opacity: 0; pointer-events: none; }
+    .big-play-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(167,139,250,.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px rgba(167,139,250,.4);
+      transition: transform .2s;
+    }
+    .big-play-circle:hover { transform: scale(1.1); }
+    .big-play-circle svg { width: 32px; height: 32px; fill: #fff; margin-left: 3px; }
+
+    /* ===== TOAST NOTIFICATION ===== */
+    .toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(.8);
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: .85rem;
+      font-weight: 600;
+      padding: .55rem 1.1rem;
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ===== DROP ZONE ===== */
+    .drop-zone {
+      position: relative;
+      z-index: 1;
+      width: 92%;
+      max-width: 960px;
+      margin-top: 1.5rem;
+      padding: 2rem;
+      border: 2px dashed rgba(255,255,255,.1);
+      border-radius: 14px;
+      text-align: center;
+      color: #52525b;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: border-color .3s, color .3s, background .3s;
+      animation: fadeSlideUp .6s ease-out .15s both;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: rgba(167,139,250,.5);
+      color: #a78bfa;
+      background: rgba(167,139,250,.04);
+    }
+    .drop-zone input { display: none; }
+    .drop-zone .drop-icon { font-size: 1.6rem; margin-bottom: .4rem; }
+
+    /* ===== KEYBOARD HINTS ===== */
+    .kbd-hints {
+      position: relative;
+      z-index: 1;
+      margin-top: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .45rem .8rem;
+      font-size: .7rem;
+      color: #3f3f46;
+      animation: fadeSlideUp .6s ease-out .3s both;
+    }
+    .kbd-hints span { display: inline-flex; align-items: center; gap: .25rem; }
+    kbd {
+      display: inline-block;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 4px;
+      padding: .1rem .35rem;
+      font-family: 'Inter', sans-serif;
+      font-size: .65rem;
+      color: #71717a;
+    }
+
+    /* ===== FULLSCREEN TWEAKS ===== */
+    .player-wrapper:fullscreen,
+    .player-wrapper:-webkit-full-screen {
+      border-radius: 0;
+      width: 100vw;
+      max-width: none;
+    }
+    .player-wrapper:fullscreen video,
+    .player-wrapper:-webkit-full-screen video {
+      height: 100vh;
+      object-fit: contain;
+    }
+    .player-wrapper:fullscreen .controls,
+    .player-wrapper:-webkit-full-screen .controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeScaleUp {
+      from { opacity: 0; transform: scale(.96); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .header h1 { font-size: 1.4rem; }
+      .volume-slider { width: 50px; }
+      .kbd-hints { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <h1>FluxPlayer</h1>
+    <p>Drop a video or click below to start watching</p>
+  </header>
+
+  <!-- ===== VIDEO PLAYER ===== -->
+  <div class="player-wrapper" id="playerWrapper">
+    <video id="video" preload="metadata">
+      <!-- Source loaded via file picker / drag-drop -->
+    </video>
+
+    <!-- Big play overlay -->
+    <div class="big-play-overlay" id="bigPlay">
+      <div class="big-play-circle">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Controls -->
+    <div class="controls" id="controls">
+      <!-- Progress -->
+      <div class="progress-group">
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-buffered" id="progressBuffered"></div>
+          <div class="progress-filled" id="progressFilled"></div>
+        </div>
+        <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+      </div>
+
+      <!-- Play / Pause -->
+      <button class="ctrl-btn" id="playBtn" title="Play / Pause (Space)">
+        <svg id="iconPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="iconPause" viewBox="0 0 24 24" style="display:none"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg>
+      </button>
+
+      <!-- Rewind 10s -->
+      <button class="ctrl-btn" id="rewindBtn" title="Rewind 10s (←)">
+        <svg viewBox="0 0 24 24"><path d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="10" y="16" font-size="7" fill="currentColor" text-anchor="middle" font-family="Inter">10</text></svg>
+      </button>
+
+      <!-- Forward 10s -->
+      <button class="ctrl-btn" id="forwardBtn" title="Forward 10s (→)">
+        <svg viewBox="0 0 24 24"><path d="M12.01 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="14" y="16" font-size="7" fill="currentColor" text-anchor="middle" font-family="Inter">10</text></svg>
+      </button>
+
+      <!-- Volume -->
+      <div class="volume-group">
+        <button class="ctrl-btn" id="muteBtn" title="Mute (M)">
+          <svg id="iconVolume" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8.5v7a4.49 4.49 0 0 0 2.5-3.5zM14 3.23v2.06A7.007 7.007 0 0 1 19 12a7.007 7.007 0 0 1-5 6.71v2.06A9.008 9.008 0 0 0 21 12a9.008 9.008 0 0 0-7-8.77z"/></svg>
+          <svg id="iconMuted" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12A4.5 4.5 0 0 0 14 8.5v2.09l2.41 2.41c.06-.31.09-.65.09-1zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06A7.007 7.007 0 0 1 19 12zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+        </button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.02" value="1" />
+      </div>
+
+      <span class="spacer"></span>
+
+      <!-- Speed -->
+      <button class="speed-btn" id="speedBtn" title="Playback speed">1×</button>
+
+      <!-- Picture-in-Picture -->
+      <button class="ctrl-btn" id="pipBtn" title="Picture-in-Picture (P)">
+        <svg viewBox="0 0 24 24"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>
+      </button>
+
+      <!-- Fullscreen -->
+      <button class="ctrl-btn" id="fullscreenBtn" title="Fullscreen (F)">
+        <svg id="iconExpand" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+        <svg id="iconCompress" viewBox="0 0 24 24" style="display:none"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== DROP ZONE / FILE PICKER ===== -->
+  <div class="drop-zone" id="dropZone">
+    <div class="drop-icon">🎬</div>
+    <div>Drag &amp; drop a video file here, or <strong>click to browse</strong></div>
+    <input type="file" id="fileInput"  />
+  </div>
+
+  <!-- ===== KEYBOARD SHORTCUTS ===== -->
+  <div class="kbd-hints">
+    <span><kbd>Space</kbd> Play / Pause</span>
+    <span><kbd>←</kbd><kbd>→</kbd> ±10 s</span>
+    <span><kbd>↑</kbd><kbd>↓</kbd> Volume</span>
+    <span><kbd>M</kbd> Mute</span>
+    <span><kbd>F</kbd> Fullscreen</span>
+    <span><kbd>P</kbd> PiP</span>
+  </div>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    (() => {
+      // ---- Elements ----
+      const video         = document.getElementById('video');
+      const wrapper       = document.getElementById('playerWrapper');
+      const bigPlay       = document.getElementById('bigPlay');
+      const toast         = document.getElementById('toast');
+      const playBtn       = document.getElementById('playBtn');
+      const iconPlay      = document.getElementById('iconPlay');
+      const iconPause     = document.getElementById('iconPause');
+      const rewindBtn     = document.getElementById('rewindBtn');
+      const forwardBtn    = document.getElementById('forwardBtn');
+      const muteBtn       = document.getElementById('muteBtn');
+      const iconVolume    = document.getElementById('iconVolume');
+      const iconMuted     = document.getElementById('iconMuted');
+      const volumeSlider  = document.getElementById('volumeSlider');
+      const speedBtn      = document.getElementById('speedBtn');
+      const pipBtn        = document.getElementById('pipBtn');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const iconExpand    = document.getElementById('iconExpand');
+      const iconCompress  = document.getElementById('iconCompress');
+      const progressBar   = document.getElementById('progressBar');
+      const progressFilled= document.getElementById('progressFilled');
+      const progressBuffered = document.getElementById('progressBuffered');
+      const timeDisplay   = document.getElementById('timeDisplay');
+      const dropZone      = document.getElementById('dropZone');
+      const fileInput     = document.getElementById('fileInput');
+
+      const speeds = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+      let speedIndex = 3;            // default 1×
+      let toastTimer = null;
+      let savedVolume = 1;
+
+      // ---- Helpers ----
+      function fmt(sec) {
+        if (isNaN(sec)) return '0:00';
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = Math.floor(sec % 60);
+        if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        return `${m}:${String(s).padStart(2,'0')}`;
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 800);
+      }
+
+      function updatePlayIcons() {
+        const paused = video.paused;
+        iconPlay.style.display  = paused ? '' : 'none';
+        iconPause.style.display = paused ? 'none' : '';
+      }
+
+      function updateVolumeIcons() {
+        const muted = video.muted || video.volume === 0;
+        iconVolume.style.display = muted ? 'none' : '';
+        iconMuted.style.display  = muted ? '' : 'none';
+      }
+
+      function updateFullscreenIcons() {
+        const fs = !!document.fullscreenElement;
+        iconExpand.style.display   = fs ? 'none' : '';
+        iconCompress.style.display = fs ? '' : 'none';
+      }
+
+      // ---- File loading ----
+      function loadFile(file) {
+        if (!file || !file.type.startsWith('video/')) return;
+        const url = URL.createObjectURL(file);
+        video.src = url;
+        video.load();
+        bigPlay.classList.remove('hidden');
+      }
+
+      dropZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+
+      // Drag & drop
+      ['dragenter','dragover'].forEach(ev =>
+        dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('dragover'); })
+      );
+      ['dragleave','drop'].forEach(ev =>
+        dropZone.addEventListener(ev, () => dropZone.classList.remove('dragover'))
+      );
+      dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+      });
+
+      // Also allow drop on the player itself
+      wrapper.addEventListener('dragover', e => e.preventDefault());
+      wrapper.addEventListener('drop', e => {
+        e.preventDefault();
+        if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+      });
+
+      // ---- Play / Pause ----
+      function togglePlay() {
+        if (!video.src) return;
+        if (video.paused) {
+          video.play();
+          bigPlay.classList.add('hidden');
+        } else {
+          video.pause();
+        }
+      }
+
+      playBtn.addEventListener('click', togglePlay);
+      bigPlay.addEventListener('click', togglePlay);
+      video.addEventListener('click', togglePlay);
+      video.addEventListener('play',  updatePlayIcons);
+      video.addEventListener('pause', updatePlayIcons);
+
+      // ---- Rewind / Forward ----
+      rewindBtn.addEventListener('click',  () => { video.currentTime = Math.max(video.currentTime - 10, 0); showToast('−10s'); });
+      forwardBtn.addEventListener('click', () => { video.currentTime = Math.min(video.currentTime + 10, video.duration); showToast('+10s'); });
+
+      // ---- Volume ----
+      volumeSlider.addEventListener('input', () => {
+        video.volume = volumeSlider.value;
+        video.muted  = false;
+        savedVolume = video.volume || savedVolume;
+        updateVolumeIcons();
+      });
+
+      function toggleMute() {
+        if (video.muted || video.volume === 0) {
+          video.muted  = false;
+          video.volume = savedVolume || 0.5;
+          volumeSlider.value = video.volume;
+        } else {
+          savedVolume = video.volume;
+          video.muted = true;
+        }
+        updateVolumeIcons();
+      }
+      muteBtn.addEventListener('click', toggleMute);
+
+      // ---- Speed ----
+      speedBtn.addEventListener('click', () => {
+        speedIndex = (speedIndex + 1) % speeds.length;
+        video.playbackRate = speeds[speedIndex];
+        speedBtn.textContent = speeds[speedIndex] + '×';
+        showToast(speeds[speedIndex] + '× speed');
+      });
+
+      // ---- PiP ----
+      pipBtn.addEventListener('click', async () => {
+        try {
+          if (document.pictureInPictureElement) await document.exitPictureInPicture();
+          else await video.requestPictureInPicture();
+        } catch { /* PiP not supported */ }
+      });
+
+      // ---- Fullscreen ----
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) wrapper.requestFullscreen().catch(()=>{});
+        else document.exitFullscreen();
+      }
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+      video.addEventListener('dblclick', e => { e.preventDefault(); toggleFullscreen(); });
+      document.addEventListener('fullscreenchange', updateFullscreenIcons);
+
+      // ---- Progress bar ----
+      video.addEventListener('timeupdate', () => {
+        if (!video.duration) return;
+        const pct = (video.currentTime / video.duration) * 100;
+        progressFilled.style.width = pct + '%';
+        timeDisplay.textContent = `${fmt(video.currentTime)} / ${fmt(video.duration)}`;
+      });
+
+      video.addEventListener('progress', () => {
+        if (video.buffered.length) {
+          const end = video.buffered.end(video.buffered.length - 1);
+          progressBuffered.style.width = (end / video.duration) * 100 + '%';
+        }
+      });
+
+      // Scrubbing
+      let scrubbing = false;
+      function scrub(e) {
+        const rect = progressBar.getBoundingClientRect();
+        const pct  = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        video.currentTime = pct * video.duration;
+      }
+      progressBar.addEventListener('mousedown', e => { scrubbing = true; scrub(e); });
+      document.addEventListener('mousemove', e => { if (scrubbing) scrub(e); });
+      document.addEventListener('mouseup',   () => { scrubbing = false; });
+
+      // Touch scrubbing
+      progressBar.addEventListener('touchstart', e => { scrubbing = true; scrub(e.touches[0]); }, { passive: true });
+      document.addEventListener('touchmove',  e => { if (scrubbing) scrub(e.touches[0]); }, { passive: true });
+      document.addEventListener('touchend',   () => { scrubbing = false; });
+
+      // ---- Keyboard shortcuts ----
+      document.addEventListener('keydown', e => {
+        // Don't interfere with typing in inputs
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+        switch (e.key) {
+          case ' ':
+            e.preventDefault();
+            togglePlay();
+            break;
+          case 'ArrowLeft':
+            e.preventDefault();
+            video.currentTime = Math.max(video.currentTime - 10, 0);
+            showToast('−10s');
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            video.currentTime = Math.min(video.currentTime + 10, video.duration || 0);
+            showToast('+10s');
+            break;
+          case 'ArrowUp':
+            e.preventDefault();
+            video.volume = Math.min(video.volume + 0.05, 1);
+            volumeSlider.value = video.volume;
+            video.muted = false;
+            updateVolumeIcons();
+            showToast(Math.round(video.volume * 100) + '%');
+            break;
+          case 'ArrowDown':
+            e.preventDefault();
+            video.volume = Math.max(video.volume - 0.05, 0);
+            volumeSlider.value = video.volume;
+            updateVolumeIcons();
+            showToast(Math.round(video.volume * 100) + '%');
+            break;
+          case 'm':
+          case 'M':
+            toggleMute();
+            showToast(video.muted ? 'Muted' : 'Unmuted');
+            break;
+          case 'f':
+          case 'F':
+            toggleFullscreen();
+            break;
+          case 'p':
+          case 'P':
+            pipBtn.click();
+            break;
+        }
+      });
+
+      // ---- End of video ----
+      video.addEventListener('ended', () => {
+        updatePlayIcons();
+        bigPlay.classList.remove('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>

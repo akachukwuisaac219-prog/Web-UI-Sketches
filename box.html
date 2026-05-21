@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabs</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #1a1a1a;
+        }
+        .container {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            background-color: #232020;
+            border-radius: 24px;
+            padding: 8px;
+            gap: 0;
+            width: 500px;
+            height: 200px;
+            border: 3px solid #3a3535;
+        }
+        .tab {
+            flex: 1;
+            background-color: #504c4c;
+            margin: 0;
+            border-radius: 16px;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            padding: 0;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+        .tab + .tab {
+            border-left: 1px solid #6e6b6b;
+            border-radius: 0 16px 16px 0;
+        }
+        .tab:first-child {
+            border-radius: 16px 0 0 16px;
+        }
+        .tab:hover {
+            background-color: #5e5959;
+        }
+        .tab:active {
+            background-color: #433f3f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="tab" id="tab1">play</button>
+        <button class="tab" id="tab2">pause</button>
+    </div>
+</body>
+</html>

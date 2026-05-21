@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>JAMB Study Hub</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#0a0e1a;--card:#111827;--card2:#1a2235;--border:#1e2d45;--acc:#3b82f6;--acc2:#8b5cf6;--green:#10b981;--red:#ef4444;--yel:#f59e0b;--text:#e2e8f0;--mut:#64748b;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh}
+nav{background:var(--card);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-size:1.1rem;font-weight:800;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nsub{font-size:.8rem;color:var(--mut)}
+.screen{display:none;padding:22px;max-width:860px;margin:0 auto}
+.active{display:block}
+/* HOME */
+.hero{text-align:center;padding:32px 0 24px}
+.hero h1{font-size:1.8rem;font-weight:800;margin-bottom:8px}
+.hero p{color:var(--mut);font-size:.92rem}
+/* UPLOAD */
+.usec{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-top:24px}
+.usec h2{font-size:.95rem;font-weight:600;margin-bottom:12px}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.ubox{border:2px dashed var(--border);border-radius:10px;padding:14px;text-align:center;position:relative;cursor:pointer;transition:.2s}
+.ubox:hover{border-color:var(--acc);background:rgba(59,130,246,.05)}
+.ubox.ok{border-color:var(--green);background:rgba(16,185,129,.06)}
+.ubox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.uico{font-size:1.6rem;margin-bottom:5px}
+.ulbl{font-size:.78rem;font-weight:600}
+.usml{font-size:.7rem;color:var(--mut);margin-top:2px}
+.ufn{font-size:.7rem;color:var(--green);margin-top:4px;font-weight:600;word-break:break-all}
+/* SUBJECTS */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:24px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:.2s}
+.sc:hover{border-color:var(--acc);transform:translateY(-2px)}
+.sico{font-size:1.8rem;margin-bottom:7px}
+.sc h3{font-size:.9rem;font-weight:600}
+.pb{height:4px;background:var(--border);border-radius:2px;margin-top:9px}
+.pf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+.plbl{font-size:.7rem;color:var(--mut);margin-top:4px}
+/* BACK */
+.back{background:none;border:1px solid var(--border);color:var(--text);padding:7px 15px;border-radius:8px;cursor:pointer;font-size:.8rem;margin-bottom:16px;transition:.2s}
+.back:hover{border-color:var(--acc);color:var(--acc)}
+.th h2{font-size:1.3rem;font-weight:700}
+.th p{color:var(--mut);margin-top:3px;font-size:.85rem}
+/* TOPICS */
+.tlist{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.ti{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px 17px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:space-between}
+.ti:hover{border-color:var(--acc);background:var(--card2)}
+.ti.fin{border-color:var(--green)}
+.tn{font-weight:500;font-size:.9rem}
+.tbg{font-size:.7rem;padding:3px 9px;border-radius:20px;background:var(--border);color:var(--mut)}
+.ti.fin .tbg{background:rgba(16,185,129,.15);color:var(--green)}
+/* LESSON */
+.lbox{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.lbox h3{font-size:.9rem;font-weight:600;color:var(--acc);margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.lc{font-size:.91rem;line-height:1.85;white-space:pre-wrap}
+/* QUIZ */
+.qbox{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.qbox h3{font-size:.88rem;font-weight:600;color:var(--acc2);margin-bottom:2px}
+.qm{font-size:.7rem;color:var(--mut);margin-bottom:13px}
+.qt{font-size:.95rem;line-height:1.6;font-weight:500;margin-bottom:16px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;transition:.2s;display:flex;gap:10px;align-items:flex-start;font-size:.88rem}
+.opt:hover:not(.dis){border-color:var(--acc);background:rgba(59,130,246,.08)}
+.opt.cor{border-color:var(--green);background:rgba(16,185,129,.1)}
+.opt.wrg{border-color:var(--red);background:rgba(239,68,68,.1)}
+.opt.dis{cursor:default}
+.ol{width:21px;height:21px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;margin-top:1px}
+.opt.cor .ol{background:var(--green);color:#fff}
+.opt.wrg .ol{background:var(--red);color:#fff}
+.exp{margin-top:12px;background:var(--bg);border-radius:8px;padding:11px 13px;font-size:.83rem;line-height:1.65;border-left:3px solid var(--acc);display:none}
+.exp.show{display:block}
+/* SCORE */
+.sw{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:28px;text-align:center}
+.sc2{width:86px;height:86px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;border:4px solid}
+.sc2.g{border-color:var(--green);color:var(--green)}
+.sc2.m{border-color:var(--yel);color:var(--yel)}
+.sc2.l{border-color:var(--red);color:var(--red)}
+/* ACTIONS */
+.act{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btn{padding:8px 18px;border-radius:8px;border:none;font-size:.86rem;font-weight:600;cursor:pointer;transition:.2s}
+.bp{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.bp:hover{opacity:.9;transform:translateY(-1px)}
+.bo{background:none;border:1px solid var(--border);color:var(--text)}
+.bo:hover{border-color:var(--acc);color:var(--acc)}
+/* DOTS */
+.dots{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap}
+.dot{width:24px;height:5px;border-radius:3px;background:var(--border);transition:.3s}
+.dot.c{background:var(--acc)}
+.dot.f{background:var(--green)}
+/* SPINNER */
+.sp{display:inline-block;width:15px;height:15px;border:2px solid var(--border);border-top-color:var(--acc);border-radius:50%;animation:rot .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 17px;font-size:.83rem;z-index:999;transform:translateY(80px);opacity:0;transition:.3s;max-width:260px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.ok{border-color:var(--green)}
+#toast.er{border-color:var(--red)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">📚 JAMB Study Hub</div>
+  <div class="nsub" id="nsub">Choose a subject to begin</div>
+</nav>
+
+<!-- HOME -->
+<div class="screen active" id="S0">
+  <div class="hero">
+    <h1>Your JAMB Study Hub 🎯</h1>
+    <p>Upload syllabuses · Learn every topic · Get tested with twisted questions</p>
+  </div>
+  <div class="usec">
+    <h2>📎 Upload Your PDFs</h2>
+    <div class="ugrid">
+      <div class="ubox" id="ub0"><input type="file" accept=".pdf" id="f0"><div class="uico">➗</div><div class="ulbl">Mathematics</div><div class="usml">Syllabus PDF</div><div class="ufn" id="fn0"></div></div>
+      <div class="ubox" id="ub1"><input type="file" accept=".pdf" id="f1"><div class="uico">📝</div><div class="ulbl">English Language</div><div class="usml">Syllabus PDF</div><div class="ufn" id="fn1"></div></div>
+      <div class="ubox" id="ub2"><input type="file" accept=".pdf" id="f2"><div class="uico">⚡</div><div class="ulbl">Physics</div><div class="usml">Syllabus PDF</div><div class="ufn" id="fn2"></div></div>
+      <div class="ubox" id="ub3"><input type="file" accept=".pdf" id="f3"><div class="uico">🧪</div><div class="ulbl">Chemistry</div><div class="usml">Syllabus PDF</div><div class="ufn" id="fn3"></div></div>
+      <div class="ubox" id="ub4"><input type="file" accept=".pdf" id="f4"><div class="uico">📖</div><div class="ulbl">Novel / Prose</div><div class="usml">Optional PDF</div><div class="ufn" id="fn4"></div></div>
+    </div>
+  </div>
+  <div class="sgrid">
+    <div class="sc" id="sc0"><div class="sico">➗</div><h3>Mathematics</h3><div class="pb"><div class="pf" id="pf0" style="width:0%"></div></div><div class="plbl" id="pl0">0% complete</div></div>
+    <div class="sc" id="sc1"><div class="sico">📝</div><h3>English Language</h3><div class="pb"><div class="pf" id="pf1" style="width:0%"></div></div><div class="plbl" id="pl1">0% complete</div></div>
+    <div class="sc" id="sc2"><div class="sico">⚡</div><h3>Physics</h3><div class="pb"><div class="pf" id="pf2" style="width:0%"></div></div><div class="plbl" id="pl2">0% complete</div></div>
+    <div class="sc" id="sc3"><div class="sico">🧪</div><h3>Chemistry</h3><div class="pb"><div class="pf" id="pf3" style="width:0%"></div></div><div class="plbl" id="pl3">0% complete</div></div>
+  </div>
+</div>
+
+<!-- TOPICS -->
+<div class="screen" id="S1">
+  <button class="back" id="b1">← Back</button>
+  <div class="th"><h2 id="tTitle"></h2><p id="tSub"></p></div>
+  <div class="tlist" id="tList"></div>
+</div>
+
+<!-- LESSON -->
+<div class="screen" id="S2">
+  <button class="back" id="b2">← Topics</button>
+  <div class="th" style="margin-bottom:14px"><h2 id="lTitle"></h2><p id="lSub" style="color:var(--mut);font-size:.83rem;margin-top:3px"></p></div>
+  <div class="dots" id="dots"></div>
+  <div id="lWrap"></div>
+  <div class="act" id="lAct"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+var SUBJS=['Mathematics','English Language','Physics','Chemistry'];
+var NOVEL='Novel';
+var SYL={
+  'Mathematics':['Number & Numeration','Algebra','Geometry & Trigonometry','Calculus','Statistics & Probability','Vectors & Mechanics','Coordinate Geometry'],
+  'English Language':['Comprehension','Lexis & Structure','Oral English & Phonetics','Summary Writing','Essay & Letter Writing','Figures of Speech'],
+  'Physics':['Measurement & Units','Mechanics','Thermal Physics','Waves & Sound','Light & Optics','Electricity & Magnetism','Modern Physics'],
+  'Chemistry':['Atomic Structure','Chemical Bonding','States of Matter','Stoichiometry','Acids, Bases & Salts','Electrochemistry','Organic Chemistry','Kinetics & Equilibrium']
+};
+var PDFs={};
+var PROG={};
+var st={subj:'',topic:'',lesson:'',qs:[],ch:[]};
+
+// ── SETUP ──
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function toast(msg,t){var el=document.getElementById('toast');el.textContent=msg;el.className=t||'';void el.offsetWidth;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},3000);}
+
+// Wire uploads
+[0,1,2,3,4].forEach(function(i){
+  document.getElementById('f'+i).addEventListener('change',function(e){
+    var subj=i<4?SUBJS[i]:NOVEL;
+    var file=e.target.files[0];
+    if(!file)return;
+    toast('Reading '+subj+' PDF…');
+    var r=new FileReader();
+    r.onload=function(ev){
+      pdfjsLib.getDocument({data:ev.target.result}).promise.then(function(pdf){
+        var total=Math.min(pdf.numPages,70),txt='',cnt=0;
+        function doPage(n){
+          pdf.getPage(n).then(function(pg){
+            pg.getTextContent().then(function(c){
+              txt+=c.items.map(function(s){return s.str;}).join(' ')+'\n';
+              cnt++;
+              if(cnt===total){PDFs[subj]=txt.trim();document.getElementById('ub'+i).classList.add('ok');document.getElementById('fn'+i).textContent='✓ '+file.name;toast(subj+' ready!','ok');}
+              else if(n<total) doPage(n+1);
+            });
+          });
+        }
+        doPage(1);
+      }).catch(function(){toast('PDF read failed','er');});
+    };
+    r.readAsArrayBuffer(file);
+  });
+});
+
+// Wire subject cards
+SUBJS.forEach(function(s,i){document.getElementById('sc'+i).onclick=function(){openSubj(s);};});
+document.getElementById('b1').onclick=function(){show('S0');document.getElementById('nsub').textContent='Choose a subject to begin';};
+document.getElementById('b2').onclick=function(){show('S1');};
+
+// ── SUBJECT ──
+function openSubj(s){
+  st.subj=s;
+  if(!PROG[s])PROG[s]={};
+  document.getElementById('nsub').textContent=s;
+  document.getElementById('tTitle').textContent=s;
+  var tops=SYL[s],done=Object.keys(PROG[s]).length;
+  document.getElementById('tSub').textContent=tops.length+' topics · '+done+' completed';
+  document.getElementById('tList').innerHTML=tops.map(function(t,i){
+    var fin=PROG[s][t]!==undefined;
+    return '<div class="ti'+(fin?' fin':'')+'" data-t="'+esc(t)+'">'
+      +'<span class="tn">'+(i+1)+'. '+esc(t)+'</span>'
+      +'<span class="tbg">'+(fin?'✓ '+PROG[s][t]+'%':'Start →')+'</span></div>';
+  }).join('');
+  document.querySelectorAll('.ti').forEach(function(el){el.onclick=function(){startTopic(el.dataset.t);};});
+  show('S1');
+}
+
+// ── TOPIC ──
+function startTopic(t){
+  st.topic=t;st.lesson='';st.qs=[];st.ch=[];
+  document.getElementById('lTitle').textContent=t;
+  document.getElementById('lSub').textContent=st.subj;
+  drawDots();show('S2');
+  fetchLesson();
+}
+
+function drawDots(){
+  var tops=SYL[st.subj];
+  document.getElementById('dots').innerHTML=tops.map(function(t){
+    var f=PROG[st.subj]&&PROG[st.subj][t]!==undefined,c=t===st.topic;
+    return '<div class="dot'+(f?' f':c?' c':'')+'"></div>';
+  }).join('');
+}
+
+// ── LESSON ──
+function fetchLesson(){
+  document.getElementById('lAct').innerHTML='';
+  document.getElementById('lWrap').innerHTML='<div class="lbox"><h3><span class="sp"></span>Loading Lesson…</h3><div class="lc" style="color:var(--mut)">Preparing lesson on <b>'+esc(st.topic)+'</b>…</div></div>';
+  var ref=PDFs[st.subj]?'Use this syllabus:\n"""\n'+PDFs[st.subj].slice(0,3000)+'\n"""':'Use standard JAMB '+st.subj+' syllabus.';
+  var p='You are an expert JAMB tutor. Teach "'+st.topic+'" in '+st.subj+' to a Nigerian JAMB candidate.\n\n'+ref
+    +'\n\nWrite a clear lesson (250–320 words):\n1. Core concept/definition\n2. Key formulas/rules if any\n3. Worked example labelled "Example:"\n4. Tip labelled "Watch Out:"\n\nFlowing paragraphs only. No markdown bullets or hash headers.';
+  callAI(p,900).then(function(txt){
+    st.lesson=txt;
+    document.getElementById('lWrap').innerHTML='<div class="lbox"><h3>📖 Lesson: '+esc(st.topic)+'</h3><div class="lc">'+esc(txt)+'</div></div>';
+    document.getElementById('lAct').innerHTML='<button class="btn bp" onclick="startQuiz()">Test My Knowledge →</button>';
+  }).catch(function(){
+    document.getElementById('lWrap').innerHTML='<div class="lbox"><h3>📖 Lesson</h3><p style="color:var(--red)">Failed. Check connection.</p></div>';
+    document.getElementById('lAct').innerHTML='<button class="btn bo" onclick="fetchLesson()">Retry</button>';
+  });
+}
+
+// ── QUIZ ──
+function startQuiz(){
+  st.ch=[];
+  document.getElementById('lAct').innerHTML='';
+  document.getElementById('lWrap').innerHTML='<div class="qbox"><h3><span class="sp"></span>Generating Questions…</h3><div class="qm">Building JAMB-style questions with twisted wording…</div></div>';
+  var ref=PDFs[st.subj]?'Syllabus ref:\n"""\n'+PDFs[st.subj].slice(0,2000)+'\n"""':'';
+  var p='You are a JAMB question setter. Create 4 MCQs on "'+st.topic+'" in '+st.subj+'.\n'+ref
+    +'\nLesson:\n"""'+st.lesson.slice(0,700)+'"""\n\n'
+    +'Q1: Past-question style\nQ2: Twisted wording (catch rote memorisers)\nQ3: Conceptual — why/how\nQ4: Application or calculation\n\n'
+    +'4 options each (A–D), plausible distractors.\n\n'
+    +'Return ONLY valid JSON (no markdown):\n{"questions":[{"q":"...","options":["A. ...","B. ...","C. ...","D. ..."],"answer":0,"type":"past-style","explanation":"..."}]}\nanswer = 0-indexed int.';
+  callAI(p,1200).then(function(raw){
+    var m=raw.replace(/```json|```/g,'').trim().match(/\{[\s\S]*\}/);
+    if(!m)throw new Error('No JSON');
+    st.qs=JSON.parse(m[0]).questions;
+    renderQ(0);
+  }).catch(function(){
+    document.getElementById('lWrap').innerHTML='<div class="qbox"><p style="color:var(--red)">Could not generate questions. Retry.</p></div>';
+    document.getElementById('lAct').innerHTML='<button class="btn bo" onclick="startQuiz()">Retry</button><button class="btn bo" onclick="fetchLesson()">Re-read Lesson</button>';
+  });
+}
+
+function renderQ(i){
+  var q=st.qs[i],n=st.qs.length,L=['A','B','C','D'];
+  var TM={'past-style':'📋 Past-Style','twisted':'🌀 Twisted','conceptual':'💡 Conceptual','application':'🔢 Application','calculation':'🔢 Calculation'};
+  document.getElementById('lWrap').innerHTML=
+    '<div class="qbox">'
+    +'<h3>'+(TM[q.type]||'❓ Question')+'</h3>'
+    +'<div class="qm">Q'+(i+1)+' of '+n+' · '+esc(st.topic)+'</div>'
+    +'<div class="qt">'+esc(q.q)+'</div>'
+    +'<div class="opts">'+q.options.map(function(o,j){
+        return '<div class="opt" id="o'+j+'"><div class="ol">'+L[j]+'</div><div>'+esc(o.replace(/^[A-D]\.\s*/,''))+'</div></div>';
+      }).join('')+'</div>'
+    +'<div class="exp" id="exp">'+esc(q.explanation||'')+'</div>'
+    +'</div>';
+  document.getElementById('lAct').innerHTML='';
+  // attach clicks
+  q.options.forEach(function(_,j){
+    document.getElementById('o'+j).onclick=function(){pick(j,q.answer,i,n);};
+  });
+}
+
+function pick(chosen,correct,idx,total){
+  st.ch[idx]=chosen;
+  ['o0','o1','o2','o3'].forEach(function(id,j){
+    var el=document.getElementById(id);
+    if(!el)return;
+    el.onclick=null;el.classList.add('dis');
+    if(j===correct)el.classList.add('cor');
+    else if(j===chosen)el.classList.add('wrg');
+  });
+  var exp=document.getElementById('exp');
+  if(exp)exp.classList.add('show');
+  document.getElementById('lAct').innerHTML=idx+1<total
+    ?'<button class="btn bp" onclick="renderQ('+(idx+1)+')">Next →</button>'
+    :'<button class="btn bp" onclick="showScore()">See Score 🎉</button>';
+}
+
+function showScore(){
+  var right=0,n=st.qs.length;
+  st.qs.forEach(function(q,i){if(st.ch[i]===q.answer)right++;});
+  var pct=Math.round(right/n*100),cls=pct>=75?'g':pct>=50?'m':'l';
+  var msg=pct>=75?'Excellent! 🔥':pct>=50?'Good effort! 💪':'Review & retry 📖';
+  if(!PROG[st.subj])PROG[st.subj]={};
+  PROG[st.subj][st.topic]=pct;
+  updateProg();drawDots();
+  document.getElementById('lWrap').innerHTML=
+    '<div class="sw"><div class="sc2 '+cls+'">'+pct+'%</div>'
+    +'<h3 style="font-size:1.05rem;margin-bottom:6px">'+msg+'</h3>'
+    +'<p style="color:var(--mut);font-size:.86rem;margin-bottom:20px">'+right+' / '+n+' correct on <b>'+esc(st.topic)+'</b></p></div>';
+  document.getElementById('lAct').innerHTML=
+    '<button class="btn bp" onclick="startTopic(\''+st.topic.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">Retry Topic</button>'
+    +'<button class="btn bo" onclick="show(\'S1\')">Back to Topics</button>'
+    +'<button class="btn bo" onclick="show(\'S0\')">Home</button>';
+}
+
+function updateProg(){
+  SUBJS.forEach(function(s,i){
+    var tops=SYL[s],done=Object.keys(PROG[s]||{}).length,pct=Math.round(done/tops.length*100);
+    document.getElementById('pf'+i).style.width=pct+'%';
+    document.getElementById('pl'+i).textContent=pct+'% complete';
+  });
+}
+
+function callAI(prompt,max){
+  return fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:max,messages:[{role:'user',content:prompt}]})
+  }).then(function(r){return r.json();}).then(function(d){
+    if(d.error)throw new Error(d.error.message);
+    return d.content.map(function(c){return c.text||'';}).join('');
+  });
+}
+</script>
+</body>
+</html>

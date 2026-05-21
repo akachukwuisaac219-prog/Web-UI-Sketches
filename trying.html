@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Player</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ── Dark Theme (default) ── */
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(160deg, #0a0a0a, #111118, #0d0d14);
+            --text-color: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --header-bg: rgba(10, 10, 10, 0.9);
+            --header-border: rgba(255, 255, 255, 0.06);
+            --box-border: rgba(0, 210, 180, 0.3);
+            --box-bg: rgba(20, 20, 28, 0.7);
+            --title-gradient: linear-gradient(135deg, #00d4b4, #00b4d8, #90e0ef);
+            --section-color: rgba(255, 255, 255, 0.75);
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.07);
+            --card-hover-shadow: 0 12px 32px rgba(0, 210, 180, 0.2);
+            --card-divider: rgba(255, 255, 255, 0.08);
+            --scrollbar-thumb: rgba(0, 210, 180, 0.3);
+            --scrollbar-hover: rgba(0, 210, 180, 0.6);
+            --toggle-bg: rgba(255, 255, 255, 0.1);
+            --toggle-hover: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ── Light Theme ── */
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(160deg, #e8f0fe, #d4e4ff, #f0e6ff);
+            --text-color: #1a1a2e;
+            --text-muted: rgba(26, 26, 46, 0.55);
+            --header-bg: rgba(255, 255, 255, 0.85);
+            --header-border: rgba(0, 0, 0, 0.08);
+            --box-border: rgba(100, 80, 220, 0.3);
+            --box-bg: rgba(255, 255, 255, 0.6);
+            --title-gradient: linear-gradient(135deg, #6c5ce7, #a855f7, #ec4899);
+            --section-color: #2d2d44;
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --card-border: rgba(0, 0, 0, 0.08);
+            --card-hover-shadow: 0 12px 32px rgba(108, 92, 231, 0.2);
+            --card-divider: rgba(0, 0, 0, 0.06);
+            --scrollbar-thumb: rgba(108, 92, 231, 0.3);
+            --scrollbar-hover: rgba(108, 92, 231, 0.6);
+            --toggle-bg: rgba(0, 0, 0, 0.08);
+            --toggle-hover: rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            overflow-x: hidden;
+            transition: background 0.5s ease, color 0.4s ease;
+        }
+
+        /* ── Header ── */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--header-border);
+            transition: background 0.4s ease, border-color 0.4s ease;
+        }
+        .header-box {
+            border: 2px solid var(--box-border);
+            padding: 8px 32px;
+            border-radius: 16px;
+            background-color: var(--box-bg);
+            transition: border-color 0.4s ease, background-color 0.4s ease;
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: var(--title-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ── Theme Toggle ── */
+        .theme-toggle {
+            position: absolute;
+            right: 40px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: var(--toggle-bg);
+            color: var(--text-color);
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+        .theme-toggle:hover {
+            background: var(--toggle-hover);
+            transform: scale(1.1);
+        }
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* ── Section Title ── */
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 30px 40px 14px;
+            color: var(--section-color);
+            transition: color 0.4s ease;
+        }
+
+        /* ── Video Grid ── */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            padding: 0 40px 40px;
+        }
+
+        /* ── Video Card ── */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.4s ease, border-color 0.4s ease;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--card-hover-shadow);
+        }
+        .card video {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid var(--card-divider);
+        }
+        .card-info {
+            padding: 14px 16px;
+        }
+        .card-info h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-color);
+            transition: color 0.4s ease;
+        }
+        .card-info p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            transition: color 0.4s ease;
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-box">
+            <h1>Video Player</h1>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Switch theme">🌙</button>
+    </header>
+
+    <!-- Trending Section -->
+    <h2 class="section-title">🔥 Trending Now</h2>
+    <div class="video-grid">
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>HTML &amp; CSS Full Course</h3>
+                <p>Beginner to Pro</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>Modern HTML &amp; CSS</h3>
+                <p>From The Beginning</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>CSS Animations</h3>
+                <p>Master transitions</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>Flexbox &amp; Grid</h3>
+                <p>Layout deep dive</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>Flexbox &amp; Grid</h3>
+                <p>Layout deep dive</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Continue Watching Section -->
+    <h2 class="section-title">▶️ Continue Watching</h2>
+    <div class="video-grid">
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>Responsive Design</h3>
+                <p>Mobile-first approach</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>Web Performance</h3>
+                <p>Speed optimization</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>CSS Variables</h3>
+                <p>Dynamic theming</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>Advanced Selectors</h3>
+                <p>CSS tricks &amp; tips</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <video controls poster="./landscape.jpg">
+                <source src="./HTML & CSS Full Course - Beginner to Pro.mp4" type="video/mp4">
+            </video>
+            <div class="card-info">
+                <h3>Flexbox &amp; Grid</h3>
+                <p>Layout deep dive</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.querySelector('.theme-toggle');
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.setAttribute('data-theme', 'light');
+                btn.textContent = '☀️';
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                btn.textContent = '🌙';
+            }
+        }
+    </script>
+</body>
+</html>
